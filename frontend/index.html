@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Learning Style Advisor — Chatbot VARK</title>
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        /* Tailwind config for custom colors */
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef6ff',
+                            100: '#d9ecff',
+                            200: '#bcdcff',
+                            300: '#90c6ff',
+                            400: '#5aa7ff',
+                            500: '#2d86ff',  /* primary */
+                            600: '#226ae0',
+                            700: '#1d56b8',
+                            800: '#1b4a98',
+                            900: '#173c79'
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px rgba(0,0,0,0.08)'
+                    },
+                    backdropBlur: {
+                        xs: '2px'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* subtle gradient background */
+        body {
+            background:
+                radial-gradient(1200px 800px at 100% -20%, rgba(45, 134, 255, .18), transparent 60%),
+                radial-gradient(1000px 600px at -10% 10%, rgba(23, 60, 121, .25), transparent 60%),
+                linear-gradient(180deg, #0b1220 0%, #0d1630 60%, #0f1a3c 100%);
+            color-scheme: dark;
+        }
+
+        /* glassmorphism card */
+        .glass {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.06));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        /* scrollbar nice */
+        .nice-scroll::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        .nice-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, .15);
+            border-radius: 999px;
+        }
+
+        .nice-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-white">
+
+    <!-- HEADER (fixed) -->
+    <header class="w-full sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div
+                    class="h-9 w-9 rounded-xl bg-brand-500/20 border border-brand-500/30 grid place-items-center shadow-soft">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#5aa7ff">
+                        <path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-3.5L6 21l1.5-7.5L2 9h7l3-7z" />
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm tracking-wide text-white/70">Learning Style Advisor</p>
+                    <h1 class="text-lg font-semibold">VARK Chatbot</h1>
+                </div>
+            </div>
+
+            <div id="userBadge" class="hidden md:flex items-center gap-2 text-sm">
+                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/10">User: <b
+                        id="badgeName">-</b></span>
+                <span class="px-3 py-1 rounded-full bg-brand-500/20 border border-brand-500/30" id="badgeLang">Lang:
+                    -</span>
+                <button id="resetNameBtn"
+                    class="ml-2 px-3 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">Ganti
+                    Nama</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="max-w-6xl mx-auto px-4 py-6 md:py-10">
+
+        <!-- WELCOME / NAME SCREEN -->
+        <section id="welcomeSection" class="grid md:grid-cols-2 gap-6 items-center">
+            <div>
+                <h2 class="text-3xl md:text-4xl font-bold leading-tight">Mulai dengan <span class="text-brand-400">nama
+                        kamu</span></h2>
+                <p class="mt-3 text-white/80">Masukkan nama panggilanmu terlebih dahulu. Setelah itu, kamu akan masuk ke
+                    ruang chat untuk mendapatkan rekomendasi belajar berdasarkan gaya belajar (VARK).</p>
+
+                <div class="mt-6 glass rounded-2xl p-4 md:p-6 shadow-soft">
+                    <label class="block text-sm text-white/80 mb-2" for="nameInput">Nama</label>
+                    <div class="flex gap-3">
+                        <input id="nameInput" type="text" placeholder="Contoh: Kukuh"
+                            class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/15 focus:outline-none focus:ring-2 focus:ring-brand-500/60 placeholder:text-white/40">
+                        <button id="startBtn"
+                            class="px-5 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 transition-colors shadow-soft">Mulai</button>
+                    </div>
+                    <p id="nameError" class="hidden mt-2 text-sm text-red-300">Nama minimal 2 karakter.</p>
+                    <p class="mt-3 text-xs text-white/50">Nama disimpan hanya di browser kamu (sessionStorage).</p>
+                </div>
+            </div>
+
+            <div class="hidden md:block">
+                <div class="glass rounded-3xl p-6 border-white/10">
+                    <div
+                        class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-brand-500/25 to-white/10 border border-white/10 grid place-items-center">
+                        <div class="text-center">
+                            <p class="text-5xl font-semibold text-brand-300">V A R K</p>
+                            <p class="mt-3 text-white/80">Personalized Learning Recommendations</p>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-white/70 text-sm">Chatbot ini akan menganalisis deskripsi kebiasaan belajarmu
+                        dan memberi rekomendasi yang cocok dengan gaya belajarmu (Visual, Auditory, Read/Write,
+                        Kinesthetic). Bahasa adaptif sesuai input (ID/EN).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAT SECTION -->
+        <section id="chatSection" class="hidden mt-4 grid lg:grid-cols-[1fr_320px] gap-6">
+            <!-- Chat container -->
+            <div class="glass rounded-3xl p-4 md:p-6 shadow-soft">
+                <!-- Header inside chat -->
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-xl font-semibold">Halo, <span id="helloName">-</span> 👋</h3>
+                        <p class="text-white/60 text-sm">Tuliskan kebiasaan belajarmu. Contoh: “Saya cepat paham kalau
+                            melihat diagram dan warna.”</p>
+                    </div>
+                    <div class="hidden sm:flex gap-2">
+                        <span id="headerLang"
+                            class="px-3 py-1 rounded-full bg-brand-500/20 border border-brand-500/30 text-sm">Lang:
+                            -</span>
+                    </div>
+                </div>
+
+                <!-- Chat area -->
+                <div id="chatArea" class="nice-scroll h-[58vh] md:h-[60vh] overflow-y-auto space-y-4 pr-1">
+                    <!-- Bot greeting -->
+                    <div class="flex items-start gap-3">
+                        <div
+                            class="h-9 w-9 rounded-xl bg-brand-500/20 border border-brand-500/30 grid place-items-center shrink-0">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="#5aa7ff">
+                                <path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-3.5L6 21l1.5-7.5L2 9h7l3-7z" />
+                            </svg>
+                        </div>
+                        <div class="max-w-[85%] md:max-w-[70%]">
+                            <div class="rounded-2xl bg-white/10 border border-white/10 px-4 py-3">
+                                <p class="leading-relaxed">Hai! Ceritakan bagaimana kamu biasanya belajar—apa yang
+                                    membuatmu cepat paham: melihat diagram, mendengarkan penjelasan, menulis rangkuman,
+                                    atau praktik langsung?</p>
+                                <p class="mt-2 text-xs text-white/60">Tips: gunakan bahasa Indonesia atau Inggris,
+                                    sistem akan menyesuaikan.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input -->
+                <div class="mt-4 flex gap-3">
+                    <textarea id="userInput" rows="2" placeholder="Tulis di sini…"
+                        class="w-full px-4 py-3 rounded-2xl bg-white/10 border border-white/15 focus:outline-none focus:ring-2 focus:ring-brand-500/60 placeholder:text-white/40 resize-none"></textarea>
+                    <button id="sendBtn"
+                        class="shrink-0 px-5 md:px-6 py-3 rounded-2xl bg-brand-500 hover:bg-brand-600 transition-colors shadow-soft">
+                        Kirim
+                    </button>
+                </div>
+                <p id="errorText" class="hidden mt-2 text-sm text-red-300">Teks tidak boleh kosong.</p>
+            </div>
+
+            <!-- Side panel -->
+            <aside class="glass rounded-3xl p-4 md:p-6 shadow-soft h-fit">
+                <h4 class="text-lg font-semibold">Ringkasan Analisis</h4>
+                <div class="mt-3 grid grid-cols-2 gap-3">
+                    <div class="rounded-xl bg-white/10 border border-white/10 p-3">
+                        <p class="text-xs text-white/60">Bahasa</p>
+                        <p id="sumLang" class="text-sm font-medium">-</p>
+                    </div>
+                    <div class="rounded-xl bg-white/10 border border-white/10 p-3">
+                        <p class="text-xs text-white/60">Gaya Belajar</p>
+                        <p id="sumStyle" class="text-sm font-medium">-</p>
+                    </div>
+                </div>
+
+                <div class="mt-3 rounded-xl bg-white/10 border border-white/10 p-3">
+                    <p class="text-xs text-white/60 mb-1">Skor VARK</p>
+                    <div class="grid grid-cols-4 gap-2 text-center text-sm">
+                        <div class="rounded-lg bg-brand-500/10 border border-brand-500/20 p-2">
+                            <p class="text-white/60 text-xs">V</p>
+                            <p id="scoreV" class="font-semibold">0</p>
+                        </div>
+                        <div class="rounded-lg bg-brand-500/10 border border-brand-500/20 p-2">
+                            <p class="text-white/60 text-xs">A</p>
+                            <p id="scoreA" class="font-semibold">0</p>
+                        </div>
+                        <div class="rounded-lg bg-brand-500/10 border border-brand-500/20 p-2">
+                            <p class="text-white/60 text-xs">R</p>
+                            <p id="scoreR" class="font-semibold">0</p>
+                        </div>
+                        <div class="rounded-lg bg-brand-500/10 border border-brand-500/20 p-2">
+                            <p class="text-white/60 text-xs">K</p>
+                            <p id="scoreK" class="font-semibold">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 rounded-xl bg-white/10 border border-white/10 p-3">
+                    <p class="text-xs text-white/60 mb-2">Terakhir</p>
+                    <p id="lastMsg" class="text-sm text-white/80">-</p>
+                </div>
+            </aside>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="max-w-6xl mx-auto px-4 pb-10 text-center text-white/50 text-xs">
+        <p>© 2025 Learning Style Advisor — VARK Chatbot. Built for FP RSBP (rsbp tg).</p>
+    </footer>
+
+    <!-- JS LOGIC -->
+    <script>
+        const API_URL = "http://127.0.0.1:5000/analyze"; // ganti ke URL backend saat deploy
+
+        // Elements
+        const welcomeSection = document.getElementById('welcomeSection');
+        const chatSection = document.getElementById('chatSection');
+        const nameInput = document.getElementById('nameInput');
+        const startBtn = document.getElementById('startBtn');
+        const nameError = document.getElementById('nameError');
+        const helloName = document.getElementById('helloName');
+        const badgeName = document.getElementById('badgeName');
+        const userBadge = document.getElementById('userBadge');
+        const badgeLang = document.getElementById('badgeLang');
+        const headerLang = document.getElementById('headerLang');
+        const sumLang = document.getElementById('sumLang');
+        const sumStyle = document.getElementById('sumStyle');
+        const scoreV = document.getElementById('scoreV');
+        const scoreA = document.getElementById('scoreA');
+        const scoreR = document.getElementById('scoreR');
+        const scoreK = document.getElementById('scoreK');
+        const lastMsg = document.getElementById('lastMsg');
+        const chatArea = document.getElementById('chatArea');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const errorText = document.getElementById('errorText');
+        const resetNameBtn = document.getElementById('resetNameBtn');
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            const stored = sessionStorage.getItem('lsa_name');
+            if (stored && stored.length >= 2) {
+                enterChat(stored);
+            }
+        });
+
+        startBtn.addEventListener('click', () => {
+            const v = (nameInput.value || '').trim();
+            if (v.length < 2) {
+                nameError.classList.remove('hidden');
+                return;
+            }
+            nameError.classList.add('hidden');
+            sessionStorage.setItem('lsa_name', v);
+            enterChat(v);
+        });
+
+        resetNameBtn.addEventListener('click', () => {
+            sessionStorage.removeItem('lsa_name');
+            // reset UI
+            helloName.textContent = '-';
+            badgeName.textContent = '-';
+            sumLang.textContent = '-';
+            sumStyle.textContent = '-';
+            scoreV.textContent = scoreA.textContent = scoreR.textContent = scoreK.textContent = '0';
+            lastMsg.textContent = '-';
+            badgeLang.textContent = 'Lang: -';
+            headerLang.textContent = 'Lang: -';
+            chatArea.innerHTML = chatArea.innerHTML.split('<!-- Bot greeting -->')[0] + chatArea.innerHTML.slice(chatArea.innerHTML.indexOf('<!-- Bot greeting -->'));
+            // show welcome
+            userBadge.classList.add('hidden');
+            chatSection.classList.add('hidden');
+            welcomeSection.classList.remove('hidden');
+            nameInput.focus();
+        });
+
+        function enterChat(name) {
+            helloName.textContent = name;
+            badgeName.textContent = name;
+            userBadge.classList.remove('hidden');
+            welcomeSection.classList.add('hidden');
+            chatSection.classList.remove('hidden');
+            userInput.focus();
+        }
+
+        // Chat helpers
+        function addUserBubble(text) {
+            const wrap = document.createElement('div');
+            wrap.className = 'flex items-start gap-3 justify-end';
+            wrap.innerHTML = `
+        <div class="max-w-[85%] md:max-w-[70%]">
+          <div class="rounded-2xl bg-brand-500/25 border border-brand-500/30 px-4 py-3">
+            <p class="leading-relaxed">${escapeHTML(text)}</p>
+          </div>
+        </div>
+        <div class="h-9 w-9 rounded-xl bg-white/10 border border-white/10 grid place-items-center shrink-0">
+          <span class="text-xs">You</span>
+        </div>
+      `;
+            chatArea.appendChild(wrap);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function addBotBubble(message, recs = []) {
+            const wrap = document.createElement('div');
+            wrap.className = 'flex items-start gap-3';
+            wrap.innerHTML = `
+        <div class="h-9 w-9 rounded-xl bg-brand-500/20 border border-brand-500/30 grid place-items-center shrink-0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#5aa7ff"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-3.5L6 21l1.5-7.5L2 9h7l3-7z"/></svg>
+        </div>
+        <div class="max-w-[85%] md:max-w-[70%]">
+          <div class="rounded-2xl bg-white/10 border border-white/10 px-4 py-3">
+            <p class="leading-relaxed">${escapeHTML(message)}</p>
+            ${recs.length ? `<ul class="mt-3 list-disc pl-5 space-y-1 text-white/90">${recs.map(r => `<li>${escapeHTML(r)}</li>`).join('')}</ul>` : ''}
+          </div>
+        </div>
+      `;
+            chatArea.appendChild(wrap);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function addTyping() {
+            const wrap = document.createElement('div');
+            wrap.className = 'flex items-start gap-3';
+            wrap.id = 'typingRow';
+            wrap.innerHTML = `
+        <div class="h-9 w-9 rounded-xl bg-brand-500/20 border border-brand-500/30 grid place-items-center shrink-0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#5aa7ff"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-3.5L6 21l1.5-7.5L2 9h7l3-7z"/></svg>
+        </div>
+        <div class="rounded-2xl bg-white/10 border border-white/10 px-4 py-3">
+          <span class="inline-flex gap-1 items-center">
+            <span class="h-2 w-2 bg-white/60 rounded-full animate-bounce"></span>
+            <span class="h-2 w-2 bg-white/60 rounded-full animate-bounce [animation-delay:.1s]"></span>
+            <span class="h-2 w-2 bg-white/60 rounded-full animate-bounce [animation-delay:.2s]"></span>
+          </span>
+        </div>
+      `;
+            chatArea.appendChild(wrap);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function removeTyping() {
+            const t = document.getElementById('typingRow');
+            if (t) t.remove();
+        }
+
+        // Send logic
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        async function sendMessage() {
+            const text = (userInput.value || '').trim();
+            if (!text) {
+                errorText.classList.remove('hidden');
+                return;
+            }
+            errorText.classList.add('hidden');
+
+            addUserBubble(text);
+            userInput.value = '';
+            sendBtn.disabled = true;
+            addTyping();
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+
+                const data = await res.json();
+                removeTyping();
+                sendBtn.disabled = false;
+
+                if (!res.ok) {
+                    addBotBubble(data?.error || 'Terjadi kesalahan saat memproses.');
+                    return;
+                }
+
+                // Update side panel
+                const lang = data.language_detected || data.language || '-';
+                badgeLang.textContent = `Lang: ${lang}`;
+                headerLang.textContent = `Lang: ${lang}`;
+                sumLang.textContent = lang;
+                sumStyle.textContent = data.learning_style || '-';
+                scoreV.textContent = data.scores?.V ?? 0;
+                scoreA.textContent = data.scores?.A ?? 0;
+                scoreR.textContent = data.scores?.R ?? 0;
+                scoreK.textContent = data.scores?.K ?? 0;
+                lastMsg.textContent = data.message || '-';
+
+                // Show bot bubble
+                addBotBubble(data.message || 'Berikut hasil analisis Anda:', data.recommendations || []);
+
+            } catch (err) {
+                removeTyping();
+                sendBtn.disabled = false;
+                addBotBubble('Gagal terhubung ke server. Pastikan backend berjalan di http://127.0.0.1:5000/analyze');
+                console.error(err);
+            }
+        }
+
+        // utils
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, (m) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+    </script>
+</body>
+
+</html>

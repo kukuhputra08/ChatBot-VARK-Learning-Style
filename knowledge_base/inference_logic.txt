@@ -1,0 +1,53 @@
+🧠 INFERENCE LOGIC – English Version
+1. Input Processing
+
+The system receives a text input describing the user's study habits.
+The text is converted to lowercase and split into individual words.
+
+2. Keyword Matching
+
+For each word in the input text, the system checks whether the word appears in the VARK keyword list stored in the knowledge base.
+
+If a word matches a keyword category, the system increases the score for that learning style.
+
+3. Scoring Rules
+
+Each detected keyword adds +1 to the corresponding learning style score.
+
+If a synonym or similar phrase matches more than once, its score is counted multiple times.
+
+If no keywords are found, the system returns a “low-confidence” message.
+
+4. Determining the Dominant Learning Style
+
+After all keywords are processed, the system compares the total scores:
+
+The highest score becomes the dominant learning style.
+
+If two or more categories tie, the system classifies the user as having a combination learning style (e.g., “Visual–Read/Write”).
+
+5. Recommendation Retrieval
+
+The system selects the corresponding recommendation list from the knowledge base:
+
+Visual → Visual recommendations
+
+Auditory → Auditory recommendations
+
+Read/Write → R/W recommendations
+
+Kinesthetic → Kinesthetic recommendations
+
+Combination → A merged subset from both categories
+
+6. Output Structure
+
+The system returns a structured response containing:
+
+detected dominant learning style
+
+V, A, R, K score values
+
+list of personalized recommendations
+
+optional explanatory message

@@ -1,0 +1,25 @@
+Isi (EN + ID, siap copas):
+
+Visual Learner (V)
+
+English: A visual learner understands information best when it is presented in the form of images, diagrams, colors, charts, or spatial arrangements.
+
+Indonesian: Pembelajar visual memahami informasi dengan lebih baik ketika disajikan dalam bentuk gambar, diagram, warna, grafik, atau susunan visual.
+
+Auditory Learner (A)
+
+English: An auditory learner learns most effectively by listening, speaking, and participating in discussions or verbal explanations.
+
+Indonesian: Pembelajar auditori belajar paling efektif melalui aktivitas mendengarkan, berbicara, dan mengikuti diskusi atau penjelasan lisan.
+
+Read/Write Learner (R)
+
+English: A read/write learner prefers text-based input and output, such as reading notes, writing summaries, and working with written materials.
+
+Indonesian: Pembelajar read/write lebih suka belajar melalui teks, seperti membaca catatan, menulis rangkuman, dan menggunakan materi tertulis.
+
+Kinesthetic Learner (K)
+
+English: A kinesthetic learner learns best through hands-on activities, direct experience, movement, and practical application.
+
+Indonesian: Pembelajar kinestetik belajar paling baik melalui aktivitas langsung, pengalaman nyata, gerakan, dan penerapan praktis.
